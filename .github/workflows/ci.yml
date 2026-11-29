@@ -1,0 +1,38 @@
+name: CI Frontend
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-test:
+    name: Pruebas y build (Angular)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas (Vitest)
+        run: npx ng test --watch=false
+
+      - name: Compilar para producción
+        run: npm run build
+
+      - name: Publicar build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-frontend
+          path: dist/
+          retention-days: 7
